@@ -10,54 +10,37 @@ const lines = [
   "You got a novel and sent back a fire alarm.",
   "Three paragraphs of effort, one letter of effort back.",
   "You wrote a thesis and I sent a parking ticket.",
-  "I read your three paragraphs and answered with the energy of a fridge light.",
-  "You typed three paragraphs to say nothing; I typed one letter to say it back.",
-  "K means I read every word and chose to answer with a doorbell.",
-  "You poured three paragraphs into that message and I fished one letter out of the reply.",
-  "Three paragraphs of you, one letter of me, and the letter is the whole review.",
-  "You wrote three paragraphs like a deposition and I answered like a vending machine.",
-  "K is the sound of your three paragraphs landing in an empty room.",
-  "I read your three paragraphs and replied with the enthusiasm of a loading bar.",
-  "You spent three paragraphs building a case and I closed it with one letter.",
-  "Three paragraphs went out, one letter came back, and the letter is the verdict.",
-  "You wrote three paragraphs and I answered with the effort of a kettle.",
-  "K is what happens when three paragraphs meet a person who already left.",
-  "I read all three paragraphs and sent back the smallest possible fire.",
-  "You typed three paragraphs like a will and I answered like a stamp.",
-  "Three paragraphs of buildup, one letter of shrug, and the shrug wins.",
-  "You wrote three paragraphs and I replied with the energy of a photocopier.",
-  "K is the receipt for three paragraphs I read and refused to match.",
-  "You poured three paragraphs into that message and I answered with a doorbell.",
-  "Three paragraphs of you, one letter of me, and the letter is the whole conversation.",
-  "I read your three paragraphs and replied with the warmth of a spreadsheet.",
-  "You wrote three paragraphs like a confession and I answered like a parking meter.",
-  "K means I read every word and chose to answer with a receipt.",
-  "Three paragraphs went in, one letter came out, and the letter is the review.",
-  "You spent three paragraphs on that message and I spent one letter on the whole thing.",
-  "I read your three paragraphs and sent back the energy of a fridge hum.",
-  "You wrote three paragraphs like a novel and I answered like a stamp.",
-  "K is the sound of three paragraphs landing on a person who already left.",
-  "Three paragraphs of effort, one letter of effort back, and the letter is the whole verdict.",
-  "You typed three paragraphs and I replied with the enthusiasm of a loading screen.",
-  "I read your three paragraphs and answered with the smallest possible fire.",
-  "You wrote three paragraphs like a deposition and I answered like a doorbell.",
-  "K is the receipt for three paragraphs I read and refused to match.",
-  "Three paragraphs went out, one letter came back, and the letter is the whole review.",
-  "You poured three paragraphs into that message and I answered with a parking ticket.",
+  "You typed three paragraphs and I typed the period at the end of them.",
+  "K is what you send when you want credit for reading without doing it.",
+  "I read your three paragraphs; you read my K and called it conversation.",
+  "You wrote a novella and I sent back the word count.",
+  "Three paragraphs to you, one keypress to me, and somehow I am the rude one.",
+  "K is the sound of a door closing on three paragraphs.",
+  "You wrote a cover letter and I sent a stamp.",
+  "K is not a reply; it is a shrug with a finger on it.",
+  "I gave you three paragraphs and you gave me the last letter of my name.",
+  "You wrote a novel and I sent back the table of contents.",
+  "K is what you send when you want to say you replied.",
+  "Three paragraphs of thought, one letter of thought back, and I am the one overthinking.",
+  "You wrote a dissertation and I sent a receipt.",
+  "K is the shortest review three paragraphs will ever get.",
+  "You sent paragraphs; I sent a period, and somehow we are even.",
 ];
 
 function pick(input: string): string {
-  let h = 0;
-  for (let i = 0; i < input.length; i++) h = (h * 31 + input.charCodeAt(i)) >>> 0;
-  return lines[h % lines.length];
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return lines[Math.abs(h) % lines.length];
 }
 
-const inputFile = path.join(inputDir, "message.txt");
-const raw = fs.existsSync(inputFile) ? fs.readFileSync(inputFile, "utf8") : "";
-const text = raw.trim().length ? raw.trim() : "k";
-const chosen = pick(text);
+const raw = fs.existsSync(path.join(inputDir, "input.txt"))
+  ? fs.readFileSync(path.join(inputDir, "input.txt"), "utf8")
+  : "";
+const text = pick(raw || "worst excuse");
 
 fs.mkdirSync(outputDir, { recursive: true });
-fs.writeFileSync(path.join(outputDir, "reply.txt"), chosen + "\n");
-fs.writeFileSync(path.join(outputDir, "chosen.txt"), chosen + "\n");
-console.log(chosen);
+fs.writeFileSync(path.join(outputDir, "reply.txt"), text + "\n");
+fs.writeFileSync(path.join(outputDir, "reply.json"), JSON.stringify({ reply: text }, null, 2) + "\n");
